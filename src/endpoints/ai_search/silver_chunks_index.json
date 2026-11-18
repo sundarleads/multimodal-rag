@@ -1,0 +1,22 @@
+{
+  "name": "doc_intelligence.multimodal_rag.silver_chunks_index",
+  "endpoint_name": "hcsa_search_endpoint",
+  "primary_key": "chunk_id",
+  "index_type": "DELTA_SYNC",
+  "delta_sync_index_spec": {
+    "source_table": "doc_intelligence.multimodal_rag.silver_chunks",
+    "pipeline_type": "TRIGGERED",
+    "embedding_source_columns": [
+      {
+        "name": "chunk_to_embed",
+        "embedding_model_endpoint_name": "databricks-gte-large-en"
+      }
+    ],
+    "columns_to_sync": [
+      "chunk_id", "doc_id", "doc_name", "doc_family", "doc_version",
+      "is_latest", "chunk_type", "chunk_position", "chunk_to_retrieve",
+      "chunk_to_embed", "pages", "caption", "figure_kind", "figure_image_uri",
+      "section", "context"
+    ]
+  }
+}

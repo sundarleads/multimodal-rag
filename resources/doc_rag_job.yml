@@ -1,0 +1,35 @@
+resources:
+  jobs:
+    doc_rag_pipeline:
+      name: doc_rag_pipeline
+      # Manual trigger only for now (no schedule / file-arrival trigger).
+      # No cluster block: the notebook tasks run on serverless compute.
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: bronze_parse
+          notebook_task:
+            notebook_path: ../src/notebooks/01_bronze_parse.ipynb
+
+        - task_key: silver_chunks
+          depends_on:
+            - task_key: bronze_parse
+          notebook_task:
+            notebook_path: ../src/notebooks/02_silver_chunks.ipynb
+            base_parameters:
+              target_chars: "1200"
+              max_chars: "2000"
+              min_chars: "200"
+              context_batch_size: "10"
+              llm_parallelism: "8"      # one thread pool for figure descriptions and context sentences
+              max_figures: "0"          # 0 = no cap (production); > 0 only for a manual debug run
+              min_figure_area_pct: "2"
+              dense_ocr_chars: "600"    # longer figure OCR text = dense figure: 4 zoomed tiles in the same call
+              debug_doc_name: ""        # empty = stream (production); a doc_name only for a manual debug run
+
+        # Triggers a sync of silver_chunks_index (created once by src/endpoints/ai_search/create.sh)
+        # and returns; the index re-embeds changed rows from silver's Change Data Feed in the background.
+        - task_key: silver_chunks_index_sync
+          depends_on:
+            - task_key: silver_chunks
+          notebook_task:
+            notebook_path: ../src/notebooks/03_silver_chunks_index_sync.ipynb

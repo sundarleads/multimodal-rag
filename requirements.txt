@@ -1,0 +1,7 @@
+databricks-connect==18.0.9
+ipykernel==6.29.5
+# src/notebooks/02_silver_chunks.ipynb (figure crops, provider service calls, context sentences); same pins as
+# its %pip cell
+openai==3.22.1
+pillow==13.0.0
+databricks-sdk==0.143.0

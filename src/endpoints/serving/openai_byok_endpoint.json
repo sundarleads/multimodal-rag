@@ -1,0 +1,18 @@
+{
+  "name": "openai-byok",
+  "config": {
+    "served_entities": [
+      {
+        "name": "openai-vision",
+        "external_model": {
+          "name": "gpt-5.4-mini",
+          "provider": "openai",
+          "task": "llm/v1/chat",
+          "openai_config": {
+            "openai_api_key": "{{secrets/doc_rag/openai_key}}"
+          }
+        }
+      }
+    ]
+  }
+}

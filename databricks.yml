@@ -1,0 +1,27 @@
+bundle:
+  name: doc_rag
+
+include:
+  - resources/*.yml
+
+# spec/, tests/ and cost/ are deployed so they can be read and run in the workspace (no job runs them).
+# Only the one-time endpoint configs stay local.
+sync:
+  exclude:
+    - src/endpoints/**
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-49e235cf-e9db.cloud.databricks.com
+      root_path: ~/.bundle/doc_rag/dev
+
+  prod:
+    workspace:
+      host: https://dbc-49e235cf-e9db.cloud.databricks.com
+      root_path: /Workspace/Shared/doc_rag
+    permissions:
+      - level: CAN_MANAGE
+        group_name: users
